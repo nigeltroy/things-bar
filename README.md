@@ -3,6 +3,24 @@
 A macOS menu bar app that shows your top Things 3 to-do and lets you add,
 complete, edit, schedule, cancel and delete to-dos without opening Things.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/panel-light.png">
+    <img src="docs/screenshots/panel.png" width="388" alt="The ThingsBar panel showing Today: an add field and four to-dos with their projects, tags and deadlines">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/notes-light.png">
+    <img src="docs/screenshots/notes.png" width="388" alt="A to-do with its notes expanded, a collapsed one with a chevron, and a completed to-do at the bottom">
+  </picture>
+  <img src="docs/screenshots/editor.png" width="388" alt="The inline editor with a title, notes, a deadline and a tag">
+</p>
+
+<sub>Screenshots use example data and are rendered by the self-test
+(<code>--selftest</code>).</sub>
+
 - **Auth token first:** ThingsBar needs Things' auth token to work. Until one is
   saved, the menu bar reads "ThingsBar" and the panel only asks for the token;
   Things isn't read at all.
