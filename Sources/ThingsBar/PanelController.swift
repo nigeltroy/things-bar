@@ -18,7 +18,7 @@ final class GlassPanel: NSPanel {
 @MainActor
 final class PanelController: NSObject {
     let panel: GlassPanel
-    private let hosting: NSHostingView<AnyView>
+    let hosting: NSHostingView<AnyView>
     private var outsideClickMonitor: Any?
     private weak var anchor: NSStatusBarButton?
     /// Called when Esc is pressed; return true if the content handled it (e.g. went back).
@@ -154,6 +154,14 @@ final class PanelController: NSObject {
             frame.origin.y = panel.frame.maxY - size.height
         }
         panel.setFrame(frame, display: true)
+        // Nothing ties the glass or the SwiftUI content to the window's size, and after a
+        // resize they could keep an old height: the content then stuck out past the top
+        // edge and the title was cut off. Size both to the window every time.
+        let bounds = NSRect(origin: .zero, size: size)
+        if let glass = panel.contentView {
+            if glass.frame != bounds { glass.frame = bounds }
+            if hosting.frame != bounds { hosting.frame = bounds }
+        }
         refreshShadow()
     }
 

@@ -177,6 +177,14 @@ jobs:
           assert s["error"] is None and s["itemCount"] > 0, s
           print("self-test ok:", s["itemCount"], "items")
           PY
+          # The first panel opened (the token prompt) fills its window: nothing cut off.
+          "$APP/Contents/MacOS/ThingsBar" --selftest "$RUNNER_TEMP/first-open" --selftest-first-open
+          python3 - "$RUNNER_TEMP/first-open/first-open.json" <<'PY'
+          import json, sys
+          f = json.load(open(sys.argv[1]))
+          assert f["filled"], f
+          print("first open ok:", f["sizes"])
+          PY
           hdiutil detach "$MNT"
 
       - uses: actions/upload-artifact@v7

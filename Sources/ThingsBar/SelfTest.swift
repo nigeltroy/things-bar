@@ -7,6 +7,7 @@ import ThingsBarCore
 /// Screen Recording permission.
 ///
 ///   --selftest-live           use the real Things instead of fixture data
+///   --selftest-first-open     open the panel with no token at launch; writes first-open.json
 ///   --selftest-source <name>  built-in list to read in live mode (e.g. Anytime)
 ///   --selftest-actions        live mode: add/edit/complete/cancel/delete test to-dos
 ///                             (token from THINGS_AUTH_TOKEN; items prefixed "tbapp-")
@@ -32,7 +33,7 @@ enum SelfTest {
             }
             return store
         }
-        try? tokenStore.setToken("fixture-token")
+        if !args.contains("--selftest-first-open") { try? tokenStore.setToken("fixture-token") }
         let work = ThingsSource(kind: .project, identifier: "P1", name: "Website relaunch")
         let cal = Calendar.current
         let client = InMemoryThingsClient(
@@ -71,6 +72,16 @@ enum SelfTest {
                 let real = await v.verify(ProcessInfo.processInfo.environment["THINGS_AUTH_TOKEN"] ?? "")
                 let wrong = await v.verify("not-a-real-token-123")
                 write(json: ["real": "\(real)", "wrong": "\(wrong)"], to: dir.appendingPathComponent("token-check.json"))
+                NSApp.terminate(nil)
+                return
+            }
+            if args.contains("--selftest-first-open") { // no token: the gate is the first thing shown
+                delegate.showPanel()
+                try? await Task.sleep(for: .milliseconds(300))
+                let window = delegate.panel.panel.frame.size
+                let sizes = [window, delegate.panel.panel.contentView?.frame.size ?? .zero, delegate.panel.hosting.frame.size]
+                write(json: ["sizes": sizes.map { "\(Int($0.width))x\(Int($0.height))" },
+                             "filled": sizes.allSatisfy { $0 == window }], to: dir.appendingPathComponent("first-open.json"))
                 NSApp.terminate(nil)
                 return
             }
@@ -280,11 +291,14 @@ enum SelfTest {
             d.showPanel(); try? await Task.sleep(for: .milliseconds(300))
             let panelHeight = d.panel.panel.frame.height
             try? await Task.sleep(for: .milliseconds(500))
+            // The glass and the content fill the window exactly (taller content was cut off at the top).
+            let filled = [d.panel.panel.contentView?.frame.size, d.panel.hosting.frame.size]
+                .allSatisfy { $0 == d.panel.panel.frame.size }
             let corner = cornerAlpha(of: d.panel.panel)
             d.panel.close()
             NSLog("gate: menu %@, keys handled %d, panel height %.0f, corner alpha %d", menu.description, keys ? 1 : 0, panelHeight, corner ?? -1)
             return d.statusItem.button?.title == "ThingsBar" && d.statusItem.button?.image == nil
-                && menu == ["Enter Things Auth Token…", "---", "Quit ThingsBar"] && !keys && panelHeight < 200
+                && menu == ["Enter Things Auth Token…", "---", "Quit ThingsBar"] && !keys && panelHeight < 200 && filled
                 && (corner ?? 0) < 60 // no sharp-cornered rim around the rounded panel
         })
         out.append(await step("wrong token is rejected and not saved", d) {
