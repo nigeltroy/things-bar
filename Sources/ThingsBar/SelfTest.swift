@@ -165,8 +165,8 @@ enum SelfTest {
     /// A row with its notes shown, and a completed row under the open ones.
     static func renderNotesAndCompleted(_ dir: URL) async {
         let items = [
-            TodoItem(id: "n1", title: "Borrow from the line of credit to top up the RRSP",
-                     notes: "Check the contribution room first.\nTransfer before the deadline, then file.", tags: ["Money"]),
+            TodoItem(id: "n1", title: "Plan the team offsite",
+                     notes: "Shortlist three venues near the office.\nSend the date poll before Friday.", tags: ["Office"]),
             TodoItem(id: "n2", title: "Book the dentist", notes: "Ask about the cleaning"),
             TodoItem(id: "n3", title: "Return the library books"),
         ]
