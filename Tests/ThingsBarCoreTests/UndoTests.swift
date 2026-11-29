@@ -64,7 +64,11 @@ struct UndoTests {
         store.undoTimeout = .milliseconds(50)
         await store.complete(store.items[0])
         #expect(store.undoAction != nil)
-        try await Task.sleep(for: .milliseconds(150))
+        // Poll rather than sleep a fixed time: a busy CI runner can run the timer late.
+        let deadline = ContinuousClock.now + .seconds(2)
+        while store.undoAction != nil, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         #expect(store.undoAction == nil)
     }
 
