@@ -61,7 +61,10 @@ struct TokenCheckTests {
     @Test func interpretsThingsReplies() {
         #expect(TokenCheck.interpret(result: "error", errorCode: "-12", errorMessage: "Cannot update to-do…") == .valid)
         #expect(TokenCheck.interpret(result: "success", errorCode: nil, errorMessage: nil) == .valid)
-        #expect(TokenCheck.interpret(result: nil, errorCode: nil, errorMessage: nil) == .invalid(TokenCheck.rejected))
+        #expect(TokenCheck.interpret(result: nil, errorCode: nil, errorMessage: nil) == .unconfirmed(TokenCheck.rejected))
+        #expect(TokenCheck.interpret(result: nil, errorCode: nil, errorMessage: nil).problem == TokenCheck.rejected)
+        #expect(TokenCheck.interpret(result: "error", errorCode: "-5", errorMessage: "Nope").problem == "Things: Nope")
+        #expect(TokenCheck.valid.problem == nil)
         #expect(TokenCheck.interpret(result: "error", errorCode: "-5", errorMessage: "Nope") == .invalid("Things: Nope"))
     }
 }

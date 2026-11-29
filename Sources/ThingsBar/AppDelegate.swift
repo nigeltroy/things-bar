@@ -31,7 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UpdateActions.progress = sparkle.progress
         }
         if SelfTest.isActive && !SelfTest.useLiveThings {
-            panelState.verifyToken = { $0 == "fixture-token" ? .valid : .invalid(TokenCheck.rejected) }
+            // Like Things: a wrong token gets no reply.
+            panelState.verifyToken = { $0 == "fixture-token" ? .valid : .unconfirmed(TokenCheck.rejected) }
         } else {
             let verifier = TokenVerifier()
             tokenVerifier = verifier
@@ -122,8 +123,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A URL-scheme write Things didn't apply usually means a token it no longer
-    /// accepts: check the token, and if Things rejects it, go back to the token prompt.
+    /// A URL-scheme write Things didn't apply can mean a token it no longer accepts:
+    /// check the token, and go back to the token prompt only if Things says no. No
+    /// answer keeps the token (Things may be slow, or its reply went to another copy of
+    /// ThingsBar); the write's error already shows.
     private func observeUnappliedWrites() {
         _ = withObservationTracking { store.unappliedWrites } onChange: { [weak self] in
             Task { @MainActor in

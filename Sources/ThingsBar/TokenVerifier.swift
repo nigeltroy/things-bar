@@ -28,7 +28,7 @@ final class TokenVerifier {
             pending[id] = cont
             Task {
                 do { try await WorkspaceURLOpener().open(url, activate: false) } catch {
-                    if let c = pending.removeValue(forKey: id) { c.resume(returning: .invalid(error.localizedDescription)) }
+                    if let c = pending.removeValue(forKey: id) { c.resume(returning: .unconfirmed(error.localizedDescription)) }
                 }
                 try? await Task.sleep(for: timeout)
                 if let c = pending.removeValue(forKey: id) {

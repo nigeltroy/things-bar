@@ -90,7 +90,9 @@ Things, open Settings → General → Enable Things URLs → Manage, copy the to
 paste it into the panel when ThingsBar asks. ThingsBar checks the token with Things
 before saving it, by asking Things to update a to-do ID that doesn't exist (so nothing
 can change) and reading Things' reply on its `thingsbar://` callback URL. If Things
-later stops accepting the token, ThingsBar asks for it again. Change or remove it in
+later replies that it no longer accepts the token, ThingsBar asks for it again; no
+reply at all (Things busy, or its reply went to another copy of ThingsBar) never
+removes a saved token. Change or remove it in
 Settings → Things access.
 
 ## Tests

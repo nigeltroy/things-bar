@@ -311,13 +311,23 @@ enum SelfTest {
             try? await Task.sleep(for: .milliseconds(50))
             return error == nil && d.tokenStore.token == "fixture-token" && d.statusItem.button?.title != "ThingsBar" && !s.visibleItems.isEmpty
         })
+        out.append(await step("no reply from Things keeps the saved token", d) {
+            d.panelState.verifyToken = { _ in .unconfirmed(TokenCheck.rejected) } // the reply never arrives
+            await (s.client as? InMemoryThingsClient)?.setFailNextCall(.changeNotApplied)
+            _ = await s.add(TodoDraft(title: "Things is slow"))
+            try? await Task.sleep(for: .milliseconds(200))
+            let ok = s.hasAuthToken && d.tokenStore.token == "fixture-token" && d.panelState.gateMessage == nil
+            d.panelState.verifyToken = { $0 == "fixture-token" ? .valid : .unconfirmed(TokenCheck.rejected) }
+            s.dismissError()
+            return ok
+        })
         out.append(await step("token Things stops accepting sends you back to the prompt", d) {
             d.panelState.verifyToken = { _ in .invalid(TokenCheck.rejected) } // Things rejects it from now on
             await (s.client as? InMemoryThingsClient)?.setFailNextCall(.changeNotApplied) // the next write isn't applied
             _ = await s.add(TodoDraft(title: "Needs the token"))
             try? await Task.sleep(for: .milliseconds(200))
             let ok = !s.hasAuthToken && d.tokenStore.token == nil && d.panelState.gateMessage == TokenGate.revoked
-            d.panelState.verifyToken = { $0 == "fixture-token" ? .valid : .invalid(TokenCheck.rejected) }
+            d.panelState.verifyToken = { $0 == "fixture-token" ? .valid : .unconfirmed(TokenCheck.rejected) }
             _ = await TokenGate.submit("fixture-token", store: s, tokenStore: d.tokenStore, state: d.panelState)
             return ok && s.hasAuthToken
         })

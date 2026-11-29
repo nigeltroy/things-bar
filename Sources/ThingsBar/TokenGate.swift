@@ -12,7 +12,7 @@ enum TokenGate {
     static func submit(_ draft: String, store: TodoStore, tokenStore: TokenStoring, state: PanelState) async -> String? {
         let token = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !token.isEmpty else { return nil }
-        if case .invalid(let message) = await state.verifyToken(token) { return message }
+        if let problem = await state.verifyToken(token).problem { return problem }
         do {
             try tokenStore.setToken(token)
         } catch {
