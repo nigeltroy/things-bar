@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            button.imagePosition = .noImage // text only: the to-do titles are the UI
+            button.imagePosition = .noImage // text unless "Show only an icon" is on (see observeTitle)
             button.target = self
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -103,17 +103,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return TodoStore(client: client, persistence: persistence)
     }
 
-    /// Keeps the menu bar title in sync with the store via Observation. Text only: no icon, ever.
+    /// Keeps the menu bar title in sync with the store via Observation. Text, or only a
+    /// list icon when Settings → Menu bar → "Show only an icon" is on.
     private func observeTitle() {
         withObservationTracking {
             let title = store.hasAuthToken ? store.menuBarTitle : "ThingsBar"
             // Things unreachable: the (possibly stale) titles are dimmed, not decorated with an icon.
             let dimmed = store.hasAuthToken && store.thingsUnreachable
-            if dimmed {
-                statusItem.button?.attributedTitle = NSAttributedString(string: title, attributes: [
-                    .font: NSFont.menuBarFont(ofSize: 0), .foregroundColor: NSColor.tertiaryLabelColor])
+            // Without a token the menu bar keeps saying "ThingsBar", so it's clear what needs setting up.
+            let iconOnly = store.hasAuthToken && store.settings.menuBarIconOnly
+            if iconOnly {
+                let image = NSImage(systemSymbolName: "list.bullet", accessibilityDescription: "ThingsBar")
+                image?.isTemplate = true
+                statusItem.button?.image = image
+                statusItem.button?.imagePosition = .imageOnly
+                statusItem.button?.title = ""
+                statusItem.button?.appearsDisabled = dimmed
             } else {
-                statusItem.button?.title = title // plain: keeps the menu bar's own text treatment
+                statusItem.button?.image = nil
+                statusItem.button?.imagePosition = .noImage
+                statusItem.button?.appearsDisabled = false
+                if dimmed {
+                    statusItem.button?.attributedTitle = NSAttributedString(string: title, attributes: [
+                        .font: NSFont.menuBarFont(ofSize: 0), .foregroundColor: NSColor.tertiaryLabelColor])
+                } else {
+                    statusItem.button?.title = title // plain: keeps the menu bar's own text treatment
+                }
             }
             statusItem.button?.setAccessibilityLabel(dimmed ? "ThingsBar: Things can't be reached. \(title)" : "ThingsBar: \(title)")
             statusItem.button?.toolTip = !store.hasAuthToken ? TokenGate.prompt

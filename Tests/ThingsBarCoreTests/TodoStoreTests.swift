@@ -168,6 +168,14 @@ struct TodoStoreActionTests {
         let s = try JSONDecoder().decode(AppSettings.self, from: old)
         #expect(s.menuBarItemCount == 1)
         #expect(s.menuBarTitleLength == 20)
+        #expect(s.menuBarIconOnly == false)
+    }
+
+    @Test func iconOnlySettingRoundTrips() throws {
+        var s = AppSettings()
+        s.menuBarIconOnly = true
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
+        #expect(decoded.menuBarIconOnly)
     }
 
     @Test func menuBarFitsByMeasuredWidth() {

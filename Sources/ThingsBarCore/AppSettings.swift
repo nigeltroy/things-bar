@@ -15,6 +15,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var menuBarTitleLength: Int = 32
     /// Append the number of remaining to-dos, e.g. "Write report  +4".
     public var showCountInMenuBar = false
+    /// Hide the to-dos and show only a list icon in the menu bar. The titles stay in
+    /// the tooltip and the panel.
+    public var menuBarIconOnly = false
     public var appearance: Appearance = .system
     /// Look for a newer ThingsBar on GitHub at most once a day.
     public var checkForUpdatesAutomatically = true
@@ -43,6 +46,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         menuBarWidth = try c.decodeIfPresent(MenuBarWidth.self, forKey: .menuBarWidth) ?? d.menuBarWidth
         menuBarTitleLength = try c.decodeIfPresent(Int.self, forKey: .menuBarTitleLength) ?? d.menuBarTitleLength
         showCountInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showCountInMenuBar) ?? d.showCountInMenuBar
+        menuBarIconOnly = try c.decodeIfPresent(Bool.self, forKey: .menuBarIconOnly) ?? d.menuBarIconOnly
         appearance = try c.decodeIfPresent(Appearance.self, forKey: .appearance) ?? d.appearance
         checkForUpdatesAutomatically = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdatesAutomatically) ?? d.checkForUpdatesAutomatically
     }

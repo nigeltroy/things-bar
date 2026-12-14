@@ -102,21 +102,26 @@ struct SettingsPage: View {
 
     private var menuBarSection: some View {
         SettingsSection("Menu bar") {
-            SettingsRow("To-dos shown") {
-                Picker("", selection: $store.settings.menuBarItemCount) {
-                    Text("1").tag(1); Text("2").tag(2); Text("3").tag(3)
+            SettingsToggle("Show only an icon", isOn: $store.settings.menuBarIconOnly)
+            if !store.settings.menuBarIconOnly {
+                SettingsRow("To-dos shown") {
+                    Picker("", selection: $store.settings.menuBarItemCount) {
+                        Text("1").tag(1); Text("2").tag(2); Text("3").tag(3)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize().grayFocusRing()
                 }
-                .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize().grayFocusRing()
-            }
-            SettingsRow("Width") {
-                Picker("", selection: $store.settings.menuBarWidth) {
-                    ForEach(AppSettings.MenuBarWidth.allCases, id: \.self) { Text($0.label).tag($0) }
+                SettingsRow("Width") {
+                    Picker("", selection: $store.settings.menuBarWidth) {
+                        ForEach(AppSettings.MenuBarWidth.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize().grayFocusRing()
+                    .help("Titles are shortened to fit, so macOS never hides ThingsBar for lack of room")
                 }
-                .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize().grayFocusRing()
-                .help("Titles are shortened to fit, so macOS never hides ThingsBar for lack of room")
+                SettingsToggle("Show how many remain", isOn: $store.settings.showCountInMenuBar)
+                PreviewLine(text: store.menuBarTitle)
+            } else {
+                Note(text: "The menu bar shows a list icon instead of your to-dos. Hover it to see them, or click it to open the list.")
             }
-            SettingsToggle("Show how many remain", isOn: $store.settings.showCountInMenuBar)
-            PreviewLine(text: store.menuBarTitle)
         }
     }
 
