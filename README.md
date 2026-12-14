@@ -24,10 +24,12 @@ complete, edit, schedule, cancel and delete to-dos without opening Things.
 - **Auth token first:** ThingsBar needs Things' auth token to work. Until one is
   saved, the menu bar reads "ThingsBar" and the panel only asks for the token;
   Things isn't read at all.
-- **Menu bar:** text only, never an icon. Shows the top 1, 2 or 3 to-dos of
+- **Menu bar:** text, no icon by default. Shows the top 1, 2 or 3 to-dos of
   the list you choose, separated by " | ", in Things' own order, fitted to a Narrow,
   Medium or Wide width so macOS never hides it. It updates within about 2 s of
-  changes made in Things, reordering included.
+  changes made in Things, reordering included. Turn on **Show only an icon**
+  (Settings → Menu bar) to hide the to-dos behind a list icon instead; hovering it
+  still lists them.
 - **Panel** (click): a grayscale Liquid Glass panel under the menu bar, like the
   system's menu extras. It holds the whole list, an add field, hover actions and an
   inline editor. Drag rows to reorder them; the new order is saved to Things (Today
@@ -37,7 +39,7 @@ complete, edit, schedule, cancel and delete to-dos without opening Things.
   end of the day (or until you switch lists); click the check again to reopen one.
   The menu bar only ever shows open to-dos.
 - **Settings** (gear, or ⌘,): shown inside the same panel. Source (built-in list,
-  project, area or tag), filters, to-dos shown in the menu bar, title length,
+  project, area or tag), filters, to-dos shown in the menu bar (or only an icon), title length,
   remaining count, appearance, open at login, and the Things auth token (stored in
   the Keychain).
 - **Quick menu** (right-click): complete or open the top to-do, refresh, settings,
